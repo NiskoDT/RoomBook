@@ -7,7 +7,8 @@ from datetime import datetime, timedelta
 import pymysql
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -79,10 +80,13 @@ def current_user(request: Request):
     raise HTTPException(401, "Silakan login")
 
 
-@app.get("/", response_class=PlainTextResponse)
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/")
 def index():
-    # Diganti halaman dashboard oleh Anggota 4.
-    return f"Served by Pod: {POD}"
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
 
 @app.get("/api/health")
