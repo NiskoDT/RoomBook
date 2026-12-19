@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoomBook</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<div class="shell">
+  <header class="side">
+    <strong class="brand">RoomBook</strong>
+    <div class="side-foot">
+      <span class="pod" title="Pod yang melayani halaman ini">Pod <code id="pod">belum terbaca</code></span>
+      <span class="avatar" id="avatar" aria-hidden="true" hidden></span>
+      <span id="who" hidden></span>
+      <button class="btn dark" id="logout" type="button" hidden>Keluar</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div id="mock-banner" class="banner warn" hidden>
+      Mode mock: data berasal dari skrip lokal di browser, bukan dari API. Hapus <code>?mock=1</code> dari alamat untuk memakai API asli.
+    </div>
+
+
+    <main id="main" class="wrap">
+      <section id="login-view" class="login" hidden aria-labelledby="login-title">
+        <h1 id="login-title">Masuk ke RoomBook</h1>
+        <p class="muted">Pesan lab dan alat kampus. Masuk dengan akun yang sudah terverifikasi.</p>
+        <form id="login-form" novalidate>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required>
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+          <button class="btn primary" type="submit">Masuk</button>
+        </form>
+      </section>
+
+      <div id="app-view" hidden>
+        <div id="alert" class="banner danger" role="alert" hidden>
+          <span id="alert-text"></span>
+          <button class="btn quiet" id="alert-retry" type="button">Muat ulang</button>
+        </div>
+
+        <div class="grid">
+          <div class="col-main">
+            <section class="stats" id="ringkasan" aria-label="Ringkasan penggunaan" aria-busy="true">
+              <div class="stat t-white"><span class="stat-label">Total alat</span><strong class="stat-value" id="st-total">-</strong></div>
+              <div class="stat t-lilac"><span class="stat-label">Booking aktif</span><strong class="stat-value" id="st-active">-</strong></div>
+              <div class="stat t-lime"><span class="stat-label">Utilisasi</span><strong class="stat-value" id="st-util">-</strong><span class="stat-note">alat terpakai dibagi total alat</span></div>
+              <div class="stat t-dark"><span class="stat-label">Database</span><strong class="stat-value small" id="st-db">-</strong></div>
+            </section>
+
+            <section class="panel" id="katalog" aria-labelledby="catalog-title">
+              <h2 id="catalog-title">Alat dan ruang lab</h2>
+                      <p id="catalog-state" class="muted">Memuat katalog alat...</p>
+              <div id="catalog" class="catalog"></div>
+            </section>
+
+            <section class="panel" id="booking" aria-labelledby="bookings-title">
+              <h2 id="bookings-title">Booking</h2>
+              <div class="chips" role="group" aria-label="Jenis booking">
+                <button class="chip" type="button" id="tab-active" aria-pressed="true">Aktif</button>
+                <button class="chip" type="button" id="tab-history" aria-pressed="false">Dibatalkan</button>
+              </div>
+              <p id="bookings-state" class="muted">Memuat booking...</p>
+              <div class="table-wrap">
+                <table id="bookings-table" hidden>
+                  <thead>
+                    <tr>
+                      <th scope="col">Alat</th>
+                      <th scope="col">Jadwal</th>
+                      <th scope="col">Tujuan</th>
+                      <th scope="col" id="col-user" hidden>Pengguna</th>
+                      <th scope="col" id="col-act">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bookings-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="col-side">
+            <section class="panel" id="kalender" aria-labelledby="cal-title">
+              <div class="cal-head">
+                <button class="btn icon" id="cal-prev" type="button" aria-label="Bulan sebelumnya">&lsaquo;</button>
+                <h2 id="cal-title" aria-live="polite"></h2>
+                <button class="btn icon" id="cal-next" type="button" aria-label="Bulan berikutnya">&rsaquo;</button>
+              </div>
+              <div class="cal" id="cal" role="group" aria-labelledby="cal-title"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="daily-title">
+              <h2 id="daily-title">Jadwal harian</h2>
+              <p class="muted" id="daily-date"></p>
+              <ul class="daily" id="daily"></ul>
+            </section>
+
+            <section class="panel" aria-labelledby="chart-title">
+              <h2 id="chart-title">Booking aktif per alat</h2>
+              <p id="chart-empty" class="muted" hidden>Belum ada booking aktif. Grafik terisi setelah ada reservasi.</p>
+              <ul id="chart" class="chart"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="booking-dialog" aria-labelledby="booking-title">
+  <form id="booking-form" method="dialog" novalidate>
+    <h2 id="booking-title">Reservasi alat</h2>
+    <label for="f-equipment">Alat</label>
+    <select id="f-equipment" required></select>
+    <label for="f-date">Tanggal</label>
+    <input id="f-date" type="date" required>
+    <div class="row">
+      <div>
+        <label for="f-start">Mulai</label>
+        <input id="f-start" type="time" required>
+      </div>
+      <div>
+        <label for="f-end">Selesai</label>
+        <input id="f-end" type="time" required>
+      </div>
+    </div>
+    <label for="f-purpose">Tujuan pemakaian</label>
+    <input id="f-purpose" maxlength="255" required>
+    <p id="booking-error" class="form-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn quiet" type="button" data-close>Tutup</button>
+      <button class="btn primary" type="submit" id="booking-submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="view-dialog" aria-labelledby="view-title">
+  <h2 id="view-title">Detail alat</h2>
+  <div id="view-body"></div>
+  <div class="actions">
+    <button class="btn quiet" type="button" data-close>Tutup</button>
+  </div>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Batalkan booking</h2>
+  <p id="confirm-text"></p>
+  <p id="confirm-error" class="form-error" role="alert" hidden></p>
+  <div class="actions">
+    <button class="btn quiet" type="button" data-close>Kembali</button>
+    <button class="btn danger" type="button" id="confirm-ok">Batalkan booking</button>
+  </div>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
