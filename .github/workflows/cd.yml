@@ -25,6 +25,9 @@ jobs:
             esac
             kubectl apply -f "$manifest"
           done
+      - name: Restart web deployment
+        run: |
+          kubectl -n roombook rollout restart deployment/roombook-web
       - name: Verify rollout
         run: |
           kubectl -n roombook rollout status deployment/roombook-web --timeout=180s
