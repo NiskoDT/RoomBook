@@ -1,0 +1,87 @@
+# Perintah: scripts/test-api.sh http://127.0.0.1:18082
+
+===== health dan readiness =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","status":"ok"}
+HTTP 200
+
+{"pod":"roombook-web-686dcd6699-zlkvm","status":"ready"}
+HTTP 200
+
+===== akses booking tanpa login (harus 401) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Silakan login"}
+HTTP 401
+
+===== login user dan admin =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","user":{"username":"mhs_budi","full_name":"Budi Santoso","role":"user"}}
+HTTP 200
+
+{"pod":"roombook-web-686dcd6699-zlkvm","user":{"username":"admin_lab","full_name":"Admin Laboratorium FIK","role":"admin"}}
+HTTP 200
+
+===== user membuat booking (201) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","booking":{"id":6,"equipment_id":1,"equipment":"FIK LAB-201","purpose":"UJI-API","status":"active","username":"mhs_budi","start_time":"2027-01-01T10:00","end_time":"2027-01-01T12:00"}}
+HTTP 201
+ID booking user: 6
+
+===== jadwal bentrok (409) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Jadwal bentrok dengan booking lain"}
+HTTP 409
+
+===== admin membuat booking (201) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","booking":{"id":7,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"UJI-ADMIN","status":"active","username":"admin_lab","start_time":"2027-01-01T08:00","end_time":"2027-01-01T09:00"}}
+HTTP 201
+ID booking admin: 7
+
+===== user mengubah booking admin (403) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Bukan booking Anda"}
+HTTP 403
+
+===== user menghapus booking admin (403) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Bukan booking Anda"}
+HTTP 403
+
+===== user mengubah booking ke jadwal bentrok (409) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Jadwal bentrok dengan booking lain"}
+HTTP 409
+
+===== user reschedule dan mengganti alat (200) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","booking":{"id":6,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"UJI-API","status":"active","username":"mhs_budi","start_time":"2027-01-01T13:00","end_time":"2027-01-01T15:00"}}
+HTTP 200
+
+===== daftar alat dan statistik =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","items":[{"id":1,"code":"FIK LAB-201","name":"Laboratorium Rekayasa Perangkat Lunak","category":"Lab Komputer","status":"reserved","slots":[{"start_time":"2027-01-29T10:00","end_time":"2027-01-29T16:00"}]},{"id":2,"code":"FIK LAB-302","name":"Laboratorium Jaringan & Cloud","category":"Lab Komputer","status":"reserved","slots":[{"start_time":"2026-12-31T09:21","end_time":"2026-12-31T13:10"},{"start_time":"2027-01-01T13:00","end_time":"2027-01-01T15:00"},{"start_time":"2027-01-01T08:00","end_time":"2027-01-01T09:00"}]},{"id":3,"code":"FIK LAB-401","name":"Laboratorium Multimedia & IoT","category":"Lab Khusus","status":"reserved","slots":[{"start_time":"08:00","end_time":"10:00"}]}]}
+HTTP 200
+
+{"pod":"roombook-web-686dcd6699-zlkvm","total_equipment":3,"active_bookings":5,"utilization_rate":100.0,"per_equipment":[{"equipment_id":1,"code":"FIK LAB-201","active_bookings":1},{"equipment_id":2,"code":"FIK LAB-302","active_bookings":3},{"equipment_id":3,"code":"FIK LAB-401","active_bookings":1}],"database":"connected"}
+HTTP 200
+
+===== admin melihat semua booking =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","items":[{"id":7,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"UJI-ADMIN","status":"active","username":"admin_lab","start_time":"2027-01-01T08:00","end_time":"2027-01-01T09:00"},{"id":6,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"UJI-API","status":"active","username":"mhs_budi","start_time":"2027-01-01T13:00","end_time":"2027-01-01T15:00"},{"id":5,"equipment_id":1,"equipment":"FIK LAB-201","purpose":"Cari ID","status":"cancelled","username":"mhs_budi","start_time":"2026-12-24T00:00","end_time":"2026-12-24T01:00"},{"id":4,"equipment_id":1,"equipment":"FIK LAB-201","purpose":"Simulasi Lompat Jauh","status":"active","username":"mhs_budi","start_time":"2027-01-29T10:00","end_time":"2027-01-29T16:00"},{"id":3,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"Belajar Network","status":"active","username":"admin_lab","start_time":"2026-12-31T09:21","end_time":"2026-12-31T13:10"},{"id":2,"equipment_id":1,"equipment":"FIK LAB-201","purpose":"Nobar Doomsday","status":"cancelled","username":"admin_lab","start_time":"2027-01-07T08:00","end_time":"2027-01-07T19:00"},{"id":1,"equipment_id":3,"equipment":"FIK LAB-401","purpose":"Praktikum Simulasi Awal","status":"active","username":"mhs_budi","start_time":"08:00","end_time":"10:00"}]}
+HTTP 200
+
+===== admin membatalkan booking user (200) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","booking":{"id":6,"equipment_id":2,"equipment":"FIK LAB-302","purpose":"UJI-API","status":"cancelled","username":"mhs_budi","start_time":"2027-01-01T13:00","end_time":"2027-01-01T15:00"}}
+HTTP 200
+
+===== logout lalu akses lagi (401) =====
+
+{"pod":"roombook-web-686dcd6699-zlkvm","status":"logged out"}
+HTTP 200
+
+{"pod":"roombook-web-686dcd6699-zlkvm","error":"Silakan login"}
+HTTP 401
+
+PASS: seluruh pemeriksaan API memperoleh status HTTP yang diharapkan.

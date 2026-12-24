@@ -1,0 +1,14 @@
+# 10 request dari dalam Pod web ke Service roombook-web-svc
+NAME                            READY   STATUS    RESTARTS   AGE    IP            NODE     NOMINATED NODE   READINESS GATES
+roombook-web-686dcd6699-dxqwz   1/1     Running   0          122m   10.244.1.30   cc2wk1   <none>           <none>
+roombook-web-686dcd6699-zlkvm   1/1     Running   0          139m   10.244.2.32   cc2wk2   <none>           <none>
+roombook-web-686dcd6699-dxqwz
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-dxqwz
+roombook-web-686dcd6699-zlkvm
+roombook-web-686dcd6699-dxqwz
+roombook-web-686dcd6699-dxqwz

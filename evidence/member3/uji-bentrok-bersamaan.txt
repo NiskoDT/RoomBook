@@ -1,0 +1,6 @@
+# 20 booking bersamaan dari dalam Pod web ke Service roombook-web-svc
+Jumlah request: 20
+Kode HTTP: {201: 1, 409: 19}
+Pod yang melayani: {'roombook-web-686dcd6699-dxqwz': 13, 'roombook-web-686dcd6699-zlkvm': 7}
+Booking uji dibatalkan, ID 8
+PASS: tepat 1 booking berhasil dan 19 request ditolak karena bentrok.
